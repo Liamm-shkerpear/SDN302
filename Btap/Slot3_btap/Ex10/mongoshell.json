@@ -1,0 +1,93 @@
+
+//1) Tạo database Newspaper
+> use Newspaper
+
+//2) Tạo collection articles và insert một document (article) mới
+> db.articles.insertOne({
+    title: "New Article",
+    date: new Date("2025-05-21"),
+    text: "This is a new article inserted into MongoDB.",
+    comments: []
+});
+
+//3) Insert nhiều articles vào collection articles
+> db.articles.insertMany([
+  {
+    title: "Article 2",
+    date: new Date("2025-05-22"),
+    text: "Text of article 2",
+    comments: []
+  },
+  {
+    title: "Article 3",
+    date: new Date("2025-05-23"),
+    text: "Text of article 3",
+    comments: []
+  }
+]);
+
+//4) Truy xuất document vừa insert
+//Giả sử bạn muốn lấy bài có title "New Article":
+> db.articles.findOne({ title: "New Article" });
+//Hoặc lấy tất cả bài:
+> db.articles.find().pretty();
+
+//5) Thêm một comment vào article đã có
+//Ví dụ, thêm comment vào article có title "New Article":
+> db.articles.updateOne(
+    { title: "New Article" },
+    { $push: { comments: { user: "John", comment: "Nice article!" } } }
+);
+
+//6) Xóa comment của user "Alex" trong một article
+//Ví dụ xóa comment của user "Alex" trong article "Article 1":
+> db.articles.updateOne(
+    { title: "Article 1" },
+    { $pull: { comments: { user: "Alex" } } }
+);
+
+> db.articles.deleteOne({ user: "Alex" });
+
+//2.2 Exercise 2: Làm việc với collection videos
+
+//1) Tạo collection videos và insert một video mới
+> db.videos.insertOne({
+    title: "New Video",
+    date: new Date("2025-05-21"),
+    author: "Author 1",
+    video: "video_url_1",
+    content: "Video content here",
+    comments: []
+});
+
+//2) Insert nhiều videos
+> db.videos.insertMany([
+  {
+    title: "Video 2",
+    date: new Date("2025-05-22"),
+    author: "Author 2",
+    video: "video_url_2",
+    content: "Content 2",
+    comments: []
+  },
+  {
+    title: "Video 3",
+    date: new Date("2025-05-23"),
+    author: "Author 3",
+    video: "video_url_3",
+    content: "Content 3",
+    comments: []
+  }
+]);
+
+//3) Tìm video theo tiêu đề
+//Ví dụ tìm video có title "New Video":
+> db.videos.findOne({ title: "New Video" });
+
+//4) Thêm comment cho video
+//Ví dụ thêm comment cho video "New Video":
+> db.videos.updateOne(
+    { title: "New Video" },
+    { $push: { comments: { user: "Alice", comment: "Great video!" } } }
+);
+

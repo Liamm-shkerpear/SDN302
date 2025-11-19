@@ -1,0 +1,31 @@
+<%- include('../partials/header') %>
+<div class="container">
+  <h2>Chi tiết Quiz</h2>
+  <p><strong>Tiêu đề:</strong> <%= quiz.title %></p>
+  <p><strong>Mô tả:</strong> <%= quiz.description || 'Không có mô tả.' %></p>
+
+  <h4>Câu hỏi liên quan:</h4>
+  <% if (quiz.questions && quiz.questions.length > 0) { %>
+    <ul class="list-group mb-3">
+      <% quiz.questions.forEach(q => { %>
+        <li class="list-group-item">
+          <a href="/questions/<%= q._id %>" class="text-decoration-none text-dark">
+            <%= q.text %>
+          </a>
+        </li>
+      <% }) %>
+    </ul>
+  <% } else { %>
+    <div class="alert alert-info" role="alert">
+      Quiz này chưa có câu hỏi nào.
+    </div>
+  <% } %>
+
+  <div class="mt-4">
+    <a href="/quizzes/<%= quiz._id %>/edit" class="btn btn-icon btn-icon-warning me-2" title="Chỉnh sửa"><i class="bi bi-pencil-square"></i></a>
+    <form action="/quizzes/<%= quiz._id %>?_method=DELETE" method="POST" class="d-inline">
+      <button class="btn btn-icon btn-icon-danger" title="Xóa"><i class="bi bi-trash"></i></button>
+    </form>
+  </div>
+</div>
+<%- include('../partials/footer') %>

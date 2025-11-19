@@ -1,0 +1,113 @@
+<%- include('../partials/header') %>
+<div class="container">
+  <h2>Chỉnh sửa Câu hỏi</h2>
+  <form action="/questions/<%= question._id %>?_method=PUT" method="POST">
+    <div class="mb-3">
+      <label class="form-label">Nội dung</label>
+      <input type="text" name="text" class="form-control" value="<%= question.text %>" required>
+    </div>
+    
+    <div class="mb-3">
+      <label class="form-label">Tùy chọn và Đáp án đúng</label>
+      <div id="options-container">
+        <% question.options.forEach((optionText, i) => { %>
+          <div class="input-group mb-1">
+            <div class="input-group-text">
+              <input class="form-check-input mt-0" type="checkbox" name="correctAnswerIndices[]" value="<%= i %>" aria-label="Option <%= i + 1 %> checkbox" <%= (question.correctAnswerIndices && question.correctAnswerIndices.includes(i)) ? 'checked' : '' %>>
+            </div>
+            <input type="text" name="options[]" class="form-control" value="<%= optionText || '' %>" placeholder="Tùy chọn <%= i + 1 %>" required>
+            <button type="button" class="btn btn-outline-danger remove-option-btn" data-index="<%= i %>"><i class="bi bi-x-lg"></i></button>
+          </div>
+        <% }) %>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm mt-2" id="add-option-btn">Thêm tùy chọn</button>
+      <div class="form-text">Chọn một hoặc nhiều tùy chọn là đáp án đúng. Bạn cần ít nhất 2 tùy chọn.</div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Từ khóa (ngăn cách bởi dấu phẩy)</label>
+      <input type="text" name="keywords" class="form-control" value="<%= question.keywords.join(', ') %>" placeholder="e.g., capital, geography">
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Độ khó</label>
+      <select name="difficulty" class="form-select">
+        <option value="easy" <%= question.difficulty === 'easy' ? 'selected' : '' %>>Dễ</option>
+        <option value="medium" <%= question.difficulty === 'medium' ? 'selected' : '' %>>Trung bình</option>
+        <option value="hard" <%= question.difficulty === 'hard' ? 'selected' : '' %>>Khó</option>
+      </select>
+    </div>
+
+    <button class="btn btn-primary">Lưu</button>
+  </form>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const optionsContainer = document.getElementById('options-container');
+    const addOptionBtn = document.getElementById('add-option-btn');
+    let optionCount = optionsContainer.children.length;
+
+    const updateOptionIndices = () => {
+      Array.from(optionsContainer.children).forEach((optionDiv, index) => {
+        const checkbox = optionDiv.querySelector('input[type="checkbox"]');
+        const textInput = optionDiv.querySelector('input[type="text"]');
+        if (checkbox) {
+          checkbox.value = index;
+          checkbox.setAttribute('aria-label', `Option ${index + 1} checkbox`);
+        }
+        if (textInput) {
+          textInput.placeholder = `Tùy chọn ${index + 1}`;
+        }
+      });
+    };
+
+    const addOption = (optionText = '', isChecked = false) => {
+      const newOptionHtml = `
+        <div class="input-group mb-1">
+          <div class="input-group-text">
+            <input class="form-check-input mt-0" type="checkbox" name="correctAnswerIndices[]" value="${optionCount}" aria-label="Option ${optionCount + 1} checkbox" ${isChecked ? 'checked' : ''}>
+          </div>
+          <input type="text" name="options[]" class="form-control" placeholder="Tùy chọn ${optionCount + 1}" value="${optionText}" required>
+          <button type="button" class="btn btn-outline-danger remove-option-btn"><i class="bi bi-x-lg"></i></button>
+        </div>
+      `;
+      optionsContainer.insertAdjacentHTML('beforeend', newOptionHtml);
+      optionCount++;
+      updateOptionIndices();
+    };
+
+    const removeOption = (button) => {
+      const optionDiv = button.closest('.input-group');
+      if (optionsContainer.children.length > 2) {
+        optionDiv.remove();
+        optionCount--;
+        updateOptionIndices();
+      } else {
+        alert('Bạn phải có ít nhất 2 tùy chọn.');
+      }
+    };
+
+    addOptionBtn.addEventListener('click', () => addOption());
+
+    optionsContainer.addEventListener('click', function(event) {
+      if (event.target.classList.contains('remove-option-btn') || event.target.closest('.remove-option-btn')) {
+        removeOption(event.target.closest('.remove-option-btn'));
+      }
+    });
+
+    // Initial update of indices
+    updateOptionIndices();
+
+    // Form validation
+    document.querySelector('form').addEventListener('submit', function(event) {
+      const checkedBoxes = optionsContainer.querySelectorAll('input[type="checkbox"]:checked');
+      if (checkedBoxes.length === 0) {
+        event.preventDefault();
+        alert('Vui lòng chọn ít nhất một đáp án đúng.');
+      }
+    });
+  });
+</script>
+
+<%- include('../partials/footer') %>

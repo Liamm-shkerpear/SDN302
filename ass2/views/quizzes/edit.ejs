@@ -1,0 +1,25 @@
+<%- include('../partials/header') %>
+<div class="container">
+  <h2>Chỉnh sửa Quiz</h2>
+  <form action="/quizzes/<%= quiz._id %>?_method=PUT" method="POST">
+    <div class="mb-3">
+      <label class="form-label">Tiêu đề</label>
+      <input type="text" name="title" value="<%= quiz.title %>" class="form-control" required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Mô tả</label>
+      <textarea name="description" class="form-control"><%= quiz.description %></textarea>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Chọn Câu hỏi</label>
+      <select name="questions" class="form-select" multiple size="10">
+        <% allQuestions.forEach(question => { %>
+          <option value="<%= question._id %>" <%= quizQuestionIds.includes(question._id.toString()) ? 'selected' : '' %>><%= question.text %></option>
+        <% }) %>
+      </select>
+      <div class="form-text">Giữ Ctrl (hoặc Cmd trên Mac) để chọn nhiều câu hỏi.</div>
+    </div>
+    <button class="btn btn-primary">Lưu</button>
+  </form>
+</div>
+<%- include('../partials/footer') %>

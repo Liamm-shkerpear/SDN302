@@ -1,0 +1,66 @@
+<%- include('../partials/header') %>
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Danh sách Quiz</h2>
+    <a href="/quizzes/create" class="btn btn-success">Tạo Quiz Mới</a>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <form action="/quizzes" method="GET" class="row g-3">
+        <div class="col-md-4">
+          <input type="text" name="quizTitle" class="form-control" placeholder="Tìm kiếm theo tên Quiz..." value="<%= typeof quizTitle !== 'undefined' ? quizTitle : '' %>">
+        </div>
+        <div class="col-md-4">
+          <input type="text" name="questionText" class="form-control" placeholder="Tìm kiếm theo nội dung câu hỏi..." value="<%= typeof questionText !== 'undefined' ? questionText : '' %>">
+        </div>
+        <div class="col-md-4">
+          <input type="text" name="questionKeyword" class="form-control" placeholder="Tìm kiếm theo từ khóa câu hỏi..." value="<%= typeof questionKeyword !== 'undefined' ? questionKeyword : '' %>">
+        </div>
+        <div class="col-12">
+          <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+          <% if ((typeof quizTitle !== 'undefined' && quizTitle) || (typeof questionText !== 'undefined' && questionText) || (typeof questionKeyword !== 'undefined' && questionKeyword)) { %>
+            <a href="/quizzes" class="btn btn-secondary">Xóa bộ lọc</a>
+          <% } %>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <% if (quizzes.length > 0) { %>
+    <div class="list-group">
+      <% quizzes.forEach(quiz => { %>
+        <div class="list-group-item">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="mb-1"><%= quiz.title %></h5>
+              <p class="mb-1"><small class="text-muted"><%= quiz.description || 'Không có mô tả.' %></small></p>
+              <% if (quiz.questions && quiz.questions.length > 0) { %>
+                <p class="mb-0">
+                  <small class="text-muted">Câu hỏi liên quan:</small>
+                  <ul class="list-unstyled mb-0">
+                    <% quiz.questions.forEach(q => { %>
+                      <li><small>- <%= q.text %></small></li>
+                    <% }) %>
+                  </ul>
+                </p>
+              <% } %>
+            </div>
+            <div>
+              <a href="/quizzes/<%= quiz._id %>" class="btn btn-sm btn-info me-2">Chi tiết</a>
+              <a href="/quizzes/<%= quiz._id %>/edit" class="btn btn-sm btn-warning me-2">Sửa</a>
+              <form action="/quizzes/<%= quiz._id %>?_method=DELETE" method="POST" class="d-inline">
+                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Bạn có chắc chắn muốn xóa quiz này?')">Xóa</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <div class="alert alert-info">
+      Không có quiz nào được tìm thấy.
+    </div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

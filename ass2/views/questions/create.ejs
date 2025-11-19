@@ -1,0 +1,264 @@
+<%- include('../partials/header') %>
+<div class="container">
+  <h2>Thêm Câu hỏi Mới</h2>
+
+  <form action="/questions/batch" method="POST" id="questions-form">
+    <div id="questions-container">
+      <!-- Initial question block -->
+      <div class="question-block border p-3 mb-3 rounded">
+        <h4 class="mb-3">Câu hỏi <span class="question-number">1</span>
+          <button type="button" class="btn btn-sm btn-outline-danger float-end remove-question-btn" style="display:none; cursor: pointer;">Hủy</button>
+        </h4>
+        <div class="mb-3">
+          <label class="form-label">Nội dung câu hỏi</label>
+          <input type="text" name="questions[0][text]" class="form-control" required>
+        </div>
+        
+        <div class="mb-3">
+          <label class="form-label">Tùy chọn và Đáp án đúng</label>
+          <div class="options-container">
+            <div class="input-group mb-1">
+              <div class="input-group-text">
+                <input class="form-check-input mt-0" type="checkbox" name="questions[0][correctAnswerIndices][]" value="0" aria-label="Option 1 checkbox">
+              </div>
+              <input type="text" name="questions[0][options][]" class="form-control" placeholder="Tùy chọn 1" required>
+            </div>
+            <div class="input-group mb-1">
+              <div class="input-group-text">
+                <input class="form-check-input mt-0" type="checkbox" name="questions[0][correctAnswerIndices][]" value="1" aria-label="Option 2 checkbox">
+              </div>
+              <input type="text" name="questions[0][options][]" class="form-control" placeholder="Tùy chọn 2" required>
+            </div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm mt-2 add-option-btn">Thêm tùy chọn</button>
+          <div class="form-text">Chọn một hoặc nhiều tùy chọn là đáp án đúng.</div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Từ khóa (ngăn cách bởi dấu phẩy)</label>
+          <input type="text" name="questions[0][keywords]" class="form-control" placeholder="e.g., capital, geography">
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-info me-2" id="add-question-block-btn">Thêm một câu hỏi khác</button>
+    <button type="submit" class="btn btn-success">Tạo Tất cả Câu hỏi</button>
+  </form>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const questionsContainer = document.getElementById('questions-container');
+    const addQuestionBlockBtn = document.getElementById('add-question-block-btn');
+
+    let questionBlockCount = 0; // Initialize to 0, will be updated by updateQuestionBlockIndices
+
+    // Function to update input names/values for correct indexing
+    const updateQuestionBlockIndices = () => {
+      const currentQuestionBlocks = Array.from(questionsContainer.children);
+      questionBlockCount = currentQuestionBlocks.length; // Update total count
+
+      currentQuestionBlocks.forEach((questionBlock, qIndex) => {
+        questionBlock.querySelector('.question-number').textContent = qIndex + 1;
+        
+        // Only show remove button if there's more than one question
+        const removeBtn = questionBlock.querySelector('.remove-question-btn');
+        if (removeBtn) {
+          removeBtn.style.display = (questionBlockCount > 1) ? 'block' : 'none';
+        }
+
+        // Update names for question text and keywords
+        const textInput = questionBlock.querySelector('input[name^="questions["][name$="[text]"]');
+        if (textInput) textInput.name = `questions[${qIndex}][text]`;
+        
+        const keywordsInput = questionBlock.querySelector('input[name^="questions["][name$="[keywords]"]');
+        if (keywordsInput) keywordsInput.name = `questions[${qIndex}][keywords]`;
+
+        const optionsContainer = questionBlock.querySelector('.options-container');
+        Array.from(optionsContainer.children).forEach((optionDiv, oIndex) => {
+          const checkbox = optionDiv.querySelector('input[type="checkbox"]');
+          const textInput = optionDiv.querySelector('input[type="text"]');
+          if (checkbox) {
+            checkbox.name = `questions[${qIndex}][correctAnswerIndices][]`;
+            checkbox.value = oIndex;
+            checkbox.setAttribute('aria-label', `Option ${oIndex + 1} checkbox for question ${qIndex + 1}`);
+          }
+          if (textInput) {
+            textInput.name = `questions[${qIndex}][options][]`;
+            textInput.placeholder = `Tùy chọn ${oIndex + 1}`;
+          }
+        });
+      });
+    };
+
+    // Add event listener for adding new option to a specific question block or removing a question block
+    questionsContainer.addEventListener('click', function(event) {
+      if (event.target.classList.contains('add-option-btn')) {
+        const optionsContainer = event.target.previousElementSibling; // This is the .options-container
+        const questionBlock = event.target.closest('.question-block');
+        const qIndex = Array.from(questionsContainer.children).indexOf(questionBlock);
+        const optionCount = optionsContainer.children.length;
+
+        const newOptionHtml = `
+          <div class="input-group mb-1">
+            <div class="input-group-text">
+              <input class="form-check-input mt-0" type="checkbox" name="questions[${qIndex}][correctAnswerIndices][]" value="${optionCount}" aria-label="Option ${optionCount + 1} checkbox for question ${qIndex + 1}">
+            </div>
+            <input type="text" name="questions[${qIndex}][options][]" class="form-control" placeholder="Tùy chọn ${optionCount + 1}" required>
+          </div>
+        `;
+        optionsContainer.insertAdjacentHTML('beforeend', newOptionHtml);
+      } else if (event.target.closest('.remove-question-btn')) { // Use closest for robustness
+        const questionBlockToRemove = event.target.closest('.question-block');
+        if (confirm('Bạn có chắc chắn muốn xóa câu hỏi này?')) {
+          questionBlockToRemove.remove();
+          updateQuestionBlockIndices(); // Re-index remaining questions
+        }
+      }
+    });
+
+    // Add event listener for adding a new question block
+    addQuestionBlockBtn.addEventListener('click', function() {
+      const newQuestionBlockHtml = `
+        <div class="question-block border p-3 mb-3 rounded">
+          <h4 class="mb-3">Câu hỏi <span class="question-number">${questionBlockCount + 1}</span>
+            <button type="button" class="btn btn-sm btn-outline-danger float-end remove-question-btn" style="cursor: pointer;">Hủy</button>
+          </h4>
+          <div class="mb-3">
+            <label class="form-label">Nội dung câu hỏi</label>
+            <input type="text" name="questions[${questionBlockCount}][text]" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Tùy chọn và Đáp án đúng</label>
+            <div class="options-container">
+              <div class="input-group mb-1">
+                <div class="input-group-text">
+                  <input class="form-check-input mt-0" type="checkbox" name="questions[${questionBlockCount}][correctAnswerIndices][]" value="0" aria-label="Option 1 checkbox for question ${questionBlockCount + 1}">
+                </div>
+                <input type="text" name="questions[${questionBlockCount}][options][]" class="form-control" placeholder="Tùy chọn 1" required>
+              </div>
+              <div class="input-group mb-1">
+                <div class="input-group-text">
+                  <input class="form-check-input mt-0" type="checkbox" name="questions[${questionBlockCount}][correctAnswerIndices][]" value="1" aria-label="Option 2 checkbox for question ${questionBlockCount + 1}">
+                </div>
+                <input type="text" name="questions[${questionBlockCount}][options][]" class="form-control" placeholder="Tùy chọn 2" required>
+              </div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm mt-2 add-option-btn">Thêm tùy chọn</button>
+            <div class="form-text">Chọn một hoặc nhiều tùy chọn là đáp án đúng.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Từ khóa (ngăn cách bởi dấu phẩy)</label>
+            <input type="text" name="questions[${questionBlockCount}][keywords]" class="form-control" placeholder="e.g., capital, geography">
+          </div>
+        </div>
+      `;
+      questionsContainer.insertAdjacentHTML('beforeend', newQuestionBlockHtml);
+      questionBlockCount++;
+      updateQuestionBlockIndices(); // Re-index all questions after adding a new one
+    });
+
+    // Initial call to set up indices and button visibility
+    updateQuestionBlockIndices();
+
+    // Handle form submission using fetch (no Axios needed here as it's a direct form submit)
+    const questionsForm = document.getElementById('questions-form');
+    questionsForm.addEventListener('submit', async function(event) {
+      event.preventDefault(); // Prevent default form submission
+
+      const formData = new FormData(questionsForm);
+      const questionsArray = [];
+      const questionMap = new Map(); // Use a map to group fields by question index
+
+      for (let [name, value] of formData.entries()) {
+        // Regex to capture question index and field name
+        const match = name.match(/^questions\[(\d+)\]\[([^\]]+)\](?:(?:\[\])|)$/);
+        
+        if (match) {
+          const qIndex = parseInt(match[1]);
+          const fieldName = match[2];
+          
+          if (!questionMap.has(qIndex)) {
+            questionMap.set(qIndex, { options: [], keywords: [], correctAnswerIndices: [] });
+          }
+          const currentQuestion = questionMap.get(qIndex);
+
+          if (fieldName === 'options') {
+            // Only push non-empty option values
+            if (value.trim() !== '') {
+              currentQuestion.options.push(value);
+            }
+          } else if (fieldName === 'keywords') {
+            currentQuestion.keywords = value.split(',').map(k => k.trim()).filter(k => k.length > 0);
+          } else if (fieldName === 'correctAnswerIndices') {
+            currentQuestion.correctAnswerIndices.push(parseInt(value, 10));
+          } else {
+            currentQuestion[fieldName] = value;
+          }
+        }
+      }
+      
+      // Convert map values to array
+      for (let [key, value] of questionMap.entries()) {
+        // Ensure at least two options are provided for each question
+        if (value.options.length < 2) {
+          alert(`Câu hỏi ${key + 1} phải có ít nhất 2 lựa chọn.`);
+          return; // Stop submission if validation fails
+        }
+        // Đảm bảo correctAnswerIndices là mảng số
+        if (Array.isArray(value.correctAnswerIndices)) {
+          value.correctAnswerIndices = value.correctAnswerIndices.map(idx => parseInt(idx, 10)).filter(idx => !isNaN(idx));
+        } else {
+          value.correctAnswerIndices = [];
+        }
+        if (!Array.isArray(value.correctAnswerIndices) || value.correctAnswerIndices.length === 0) {
+          alert(`Câu hỏi ${key + 1} phải chọn ít nhất một đáp án đúng.`);
+          return; // Stop submission if validation fails
+        }
+        // Validate indices
+        if (!value.correctAnswerIndices.every(idx => idx >= 0 && idx < value.options.length)) {
+          alert(`Câu hỏi ${key + 1} có đáp án đúng không hợp lệ.`);
+          return;
+        }
+        questionsArray.push(value);
+      }
+
+      if (questionsArray.length === 0) {
+        alert('Vui lòng thêm ít nhất một câu hỏi hợp lệ.');
+        return; // Stop submission if no valid questions
+      }
+
+      console.log('Submitting questions:', questionsArray);
+
+      try {
+        const response = await fetch('/api/questions/batch', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(questionsArray)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          const errorMessage = result.error || 'Lỗi không xác định khi thêm nhiều câu hỏi';
+          let details = '';
+          if (result.details && Array.isArray(result.details)) {
+            details = '\nChi tiết: ' + result.details.map(err => `Câu hỏi ${err.index + 1}: ${err.errmsg || err.message}`).join('\n');
+          }
+          throw new Error(errorMessage + details);
+        }
+
+        alert(`Thêm thành công ${result.length} câu hỏi.`);
+        window.location.href = '/questions'; // Redirect to questions list
+
+      } catch (error) {
+        console.error('Error during batch question creation:', error);
+        alert('Lỗi khi thêm nhiều câu hỏi: ' + error.message);
+      }
+    });
+  });
+</script>
+
+<%- include('../partials/footer') %>

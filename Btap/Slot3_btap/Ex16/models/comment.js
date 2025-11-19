@@ -1,0 +1,21 @@
+const { Schema, default: mongoose } = require("mongoose");
+
+const commentSchema = new Schema({
+    body : {
+            type : String,
+            required : [true, 'Comment body is required.']
+        },
+        date : {
+            type : Date,
+            default : Date.now
+        },
+        article : {
+            type: mongoose.Schema.Types.ObjectId,
+            ref : 'Articles'
+        }
+})
+
+const Comment = mongoose.model('Comments', commentSchema);
+module.exports = Comment;
+
+        

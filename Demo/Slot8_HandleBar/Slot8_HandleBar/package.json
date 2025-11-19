@@ -1,0 +1,23 @@
+{
+  "name": "slot8_handlebar",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "body-parser": "^1.20.3",
+    "express-handlebars": "^8.0.3"
+  },
+  "devDependencies": {
+    "chai": "^5.2.0",
+    "chai-http": "^5.1.1",
+    "express": "^4.21.2",
+    "mocha": "^11.1.0",
+    "nodemon": "^3.1.9"
+  },
+  "description": ""
+}

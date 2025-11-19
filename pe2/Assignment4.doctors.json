@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Bác sĩ Lê Trung Thành",
+    "specialization": "Nội khoa",
+    "availableTimeSlots": [
+      "5h-6h",
+      "9h-10h"
+    ]
+  },
+  {
+    "name": "Bác sĩ Nguyễn Văn A",
+    "specialization": "Nhi khoa",
+    "availableTimeSlots": [
+      "12h-13h"
+    ]
+  }
+]

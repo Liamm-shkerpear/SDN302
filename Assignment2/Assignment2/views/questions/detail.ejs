@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('../partials/header.hbs') %>
+
+    <div class="container">
+        <h1><%= title %></h1>
+        <div class="card">
+            <div class="card-header">
+                Chi tiết câu hỏi
+            </div>
+            <div class="card-body">
+                <h5>Nội dung:</h5>
+                <p><%= question.text %></p>
+
+                <h5>Các lựa chọn:</h5>
+                <ul class="list-group">
+                    <% question.option.forEach((opt, index) => { %>
+                        <li class="list-group-item <%= index === question.correctAnswerIndex ? 'list-group-item-success' : '' %>">
+                            <%= opt %>
+                            <% if (index === question.correctAnswerIndex) { %>
+                                <span>Đáp án đúng</span>
+                            <% } %>
+                        </li>
+                    <% }); %>
+                </ul>
+
+                <h5>Từ khóa:</h5>
+                <% if (question.keywords && question.keywords.length > 0) { %>
+                    <% question.keywords.forEach(keyword => { %>
+                        <span><%= keyword %></span>
+                    <% }); %>
+                <% } else { %>
+                    <p>Không có từ khóa nào.</p>
+                <% } %>
+
+                <div>
+                    <a href="/questions/<%= question._id %>/edit" class="btn btn-warning">Sửa</a>
+                    <a href="/questions" class="btn btn-secondary">Quay lại danh sách</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <%- include('../partials/footer.hbs') %>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/script.js"></script>
+</body>
+</html>

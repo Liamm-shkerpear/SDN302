@@ -1,0 +1,54 @@
+<%- include('../partials/header') %>
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Danh sách Câu hỏi</h2>
+    <a href="/questions/create" class="btn btn-success">Thêm Câu hỏi</a>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <form action="/questions" method="GET" class="row g-3">
+        <div class="col-md-8">
+          <input type="text" name="keyword" class="form-control" placeholder="Nhập từ khóa tìm kiếm..." value="<%= typeof keyword !== 'undefined' ? keyword : '' %>">
+        </div>
+        <div class="col-md-4">
+          <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+          <% if (typeof keyword !== 'undefined' && keyword) { %>
+            <a href="/questions" class="btn btn-secondary">Xóa bộ lọc</a>
+          <% } %>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <% if (questions.length > 0) { %>
+    <div class="list-group">
+      <% questions.forEach(question => { %>
+        <div class="list-group-item">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="mb-1"><%= question.text %></h5>
+              <p class="mb-1">
+                <small class="text-muted">
+                  Từ khóa: <%= question.keywords && question.keywords.length > 0 ? question.keywords.join(', ') : 'Không có từ khóa' %>
+                </small>
+              </p>
+            </div>
+            <div>
+              <a href="/questions/<%= question._id %>" class="btn btn-sm btn-info me-2">Chi tiết</a>
+              <a href="/questions/<%= question._id %>/edit" class="btn btn-sm btn-warning me-2">Sửa</a>
+              <form action="/questions/<%= question._id %>?_method=DELETE" method="POST" class="d-inline">
+                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Bạn có chắc chắn muốn xóa câu hỏi này?')">Xóa</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <div class="alert alert-info">
+      Không có câu hỏi nào được tìm thấy.
+    </div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

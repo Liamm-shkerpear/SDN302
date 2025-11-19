@@ -1,0 +1,40 @@
+<%- include('../partials/header') %>
+  <div class="container">
+    <h2>Chi tiết Câu hỏi</h2>
+    <p><strong>Nội dung:</strong>
+      <%= question.text %>
+    </p>
+    <% if (quizTitle && quizTitle !=='Chưa có bài kiểm tra' && quizTitle !=='Không thể tải thông tin bài kiểm tra' ) {
+      %>
+      <p><strong>Quiz:</strong>
+        <%= quizTitle %>
+      </p>
+      <% } %>
+        <p><strong>Đáp án đúng:</strong>
+          <% if (question.correctAnswerIndices && question.correctAnswerIndices.length> 0) { %>
+            <%= question.correctAnswerIndices.map(idx=> question.options[idx]).join(', ') %>
+              <% } else { %>
+                Không xác định
+                <% } %>
+        </p>
+        <p><strong>Tùy chọn:</strong></p>
+        <ul class="list-group mb-3">
+          <% question.options.forEach((opt, idx)=> { %>
+            <li class="list-group-item <%= (idx === question.correctAnswerIndex) ? 'correct-answer-border' : '' %>">
+              <%= idx %>. <%= opt %>
+            </li>
+            <% }) %>
+        </ul>
+        <p><strong>Từ khóa:</strong>
+          <%= question.keywords && question.keywords.length> 0 ? question.keywords.join(', ') : 'Không có từ khóa' %>
+        </p>
+
+        <div class="mt-4">
+          <a href="/questions/<%= question._id %>/edit" class="btn btn-icon btn-icon-warning me-2" title="Chỉnh sửa"><i
+              class="bi bi-pencil-square"></i></a>
+          <form action="/questions/<%= question._id %>?_method=DELETE" method="POST" class="d-inline">
+            <button class="btn btn-icon btn-icon-danger" title="Xóa"><i class="bi bi-trash"></i></button>
+          </form>
+        </div>
+  </div>
+  <%- include('../partials/footer') %>

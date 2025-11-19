@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('../partials/header.hbs') %> <div class="container mt-4">
+        <h1 class="mb-4"><%= title %></h1>
+        <form action="/questions/<%= question._id %>?_method=PUT" method="POST">
+            <div class="mb-3">
+                <label for="text" class="form-label">Nội dung câu hỏi:</label>
+                <textarea class="form-control" id="text" name="text" rows="3" required><%= question.text %></textarea>
+            </div>
+            <div class="mb-3">
+                <label for="option" class="form-label">Các lựa chọn (mỗi lựa chọn một dòng):</label>
+                <textarea class="form-control" id="option" name="option" rows="4" required><%= question.option.join('\n') %></textarea>
+            </div>
+            <div class="mb-3">
+                <label for="correctAnswerIndex" class="form-label">Chỉ mục câu trả lời đúng (bắt đầu từ 0):</label>
+                <input type="number" class="form-control" id="correctAnswerIndex" name="correctAnswerIndex" min="0" value="<%= question.correctAnswerIndex %>" required>
+            </div>
+            <div class="mb-3">
+                <label for="keywords" class="form-label">Từ khóa (cách nhau bởi dấu phẩy):</label>
+                <input type="text" class="form-control" id="keywords" name="keywords" value="<%= question.keywords ? question.keywords.join(', ') : '' %>" placeholder="keyword1, keyword2">
+            </div>
+            <button type="submit" class="btn btn-primary">Cập nhật Câu hỏi</button>
+            <a href="/questions/<%= question._id %>" class="btn btn-secondary">Hủy</a>
+        </form>
+    </div>
+
+    <%- include('../partials/footer.hbs') %> <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/script.js"></script>
+</body>
+</html>

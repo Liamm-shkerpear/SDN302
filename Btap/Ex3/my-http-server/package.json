@@ -1,0 +1,17 @@
+{
+  "name": "my-http-server",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "ax": "^0.2.2",
+    "axios": "^1.9.0",
+    "ios": "^0.0.1"
+  }
+}
